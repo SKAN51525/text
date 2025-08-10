@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Школьный мессенджер 9Б класса</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border: #dee2e6;
+            --pinned: #d1ecff;
+            --message-bg: #e5ddd5;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #3a0ca3, #4361ee);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark);
+        }
+        
+        .container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 40px;
+            background: white;
+            text-align: center;
+        }
+        
+        .login-screen h1 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .login-screen p {
+            color: var(--gray);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .logo {
+            margin-bottom: 30px;
+        }
+        
+        .logo i {
+            font-size: 5rem;
+            color: var(--primary);
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .form-group {
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px 40px 14px 14px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.2);
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 38px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:disabled {
+            background: var(--light-gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            background: var(--light-gray);
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            text-align: left;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+        }
+        
+        .instructions h3 i {
+            margin-right: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            color: var(--gray);
+        }
+        
+        .error-message {
+            color: var(--danger);
+            margin-top: 5px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        /* Основной интерфейс мессенджера */
+        .app {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Боковая панель */
+        .sidebar {
+            width: 300px;
+            background: var(--light);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .user-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .user-info {
+            margin-left: 15px;
+            flex-grow: 1;
+        }
+        
+        .user-info .username {
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        
+        .user-info .status {
+            color: var(--success);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .status::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        
+        .search-container {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--light-gray);
+            border-radius: 20px;
+            padding: 8px 15px;
+        }
+        
+        .search-box input {
+            flex-grow: 1;
+            border: none;
+            background: transparent;
+            padding: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+        }
+        
+        .folders {
+            padding: 15px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        
+        .folder {
+            margin-bottom: 25px;
+        }
+        
+        .folder-title {
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 8px;
+        }
+        
+        .folder-title:hover {
+            background: rgba(0,0,0,0.05);
+        }
+        
+        .folder-title i {
+            margin-right: 10px;
+            transition: transform 0.3s;
+        }
+        
+        .folder-title .toggle-icon {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .folder-content {
+            display: block;
+        }
+        
+        .folder.collapsed .folder-content {
+            display: none;
+        }
+        
+        .folder.collapsed .folder-title .toggle-icon {
+            transform: rotate(-90deg);
+        }
+        
+        .contact {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .contact:hover, .contact.active {
+            background: rgba(67, 97, 238, 0.1);
+        }
+        
+        .contact.pinned {
+            background-color: var(--pinned);
+            border: 1px dashed var(--primary);
+        }
+        
+        .pin-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: var(--primary);
+            font-size: 0.8rem;
+        }
+        
+        .contact-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-right: 15px;
+        }
+        
+        .contact-info {
+            flex-grow: 1;
+        }
+        
+        .contact-name {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        
+        .contact-status {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        /* Основная область чата */
+        .chat-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: var(--message-bg);
+        }
+        
+        .chat-header {
+            padding: 15px 20px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+        }
+        
+        .chat-header .contact-avatar {
+            margin-right: 15px;
+        }
+        
+        .chat-title .contact-name {
+            font-size: 1.2rem;
+        }
+        
+        .chat-title .contact-status {
+            font-size: 0.9rem;
+        }
+        
+        .chat-actions {
+            display: flex;
+        }
+        
+        .chat-action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            cursor: pointer;
+            margin-left: 8px;
+            transition: all 0.3s;
+        }
+        
+        .chat-action-btn:hover {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+        
+        .members-btn:hover {
+            color: var(--primary);
+        }
+        
+        .clear-history-btn:hover {
+            color: var(--danger);
+        }
+        
+        .pin-chat-btn:hover {
+            color: var(--warning);
+        }
+        
+        .messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: url('https://www.transparenttextures.com/patterns/always-grey.png');
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .empty-history {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--gray);
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .empty-history i {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            color: var(--light-gray);
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            max-width: 80%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .message:hover .message-actions {
+            display: flex;
+        }
+        
+        .message-content {
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            line-height: 1.5;
+            word-break: break-word;
+            box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+        }
+        
+        .received .message-content {
+            background: white;
+            border-top-left-radius: 5px;
+            align-self: flex-start;
+        }
+        
+        .sent .message-content {
+            background: var(--primary);
+            color: white;
+            border-top-right-radius: 5px;
+            align-self: flex-end;
+        }
+        
+        .sent {
+            align-self: flex-end;
+        }
+        
+        .received {
+            align-self: flex-start;
+        }
+        
+        .message-time {
+            font-size: 0.7rem;
+            color: rgba(0,0,0,0.5);
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .sent .message-time {
+            justify-content: flex-start;
+            margin-left: 10px;
+        }
+        
+        .received .message-time {
+            justify-content: flex-end;
+            margin-right: 10px;
+        }
+        
+        .message-time i {
+            margin-right: 3px;
+            font-size: 0.6rem;
+        }
+        
+        .message-actions {
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .message-action {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--gray);
+            transition: all 0.3s;
+        }
+        
+        .message-action:hover {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+        
+        .message-action.delete:hover {
+            color: var(--danger);
+        }
+        
+        .message-action.edit:hover {
+            color: var(--primary);
+        }
+        
+        .message-input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: flex-end;
+        }
+        
+        .message-input {
+            flex-grow: 1;
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            margin-right: 10px;
+            font-size: 1rem;
+            resize: none;
+            min-height: 50px;
+            max-height: 150px;
+            overflow-y: auto;
+            outline: none;
+        }
+        
+        .message-input:focus {
+            border-color: var(--primary);
+        }
+        
+        .message-actions-container {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        .message-action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            color: var(--gray);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 8px;
+            position: relative;
+        }
+        
+        .message-action-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .send-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .send-btn:hover {
+            background: var(--secondary);
+            transform: scale(1.05);
+        }
+        
+        .send-btn .send-icon {
+            position: absolute;
+        }
+        
+        .send-btn .clock-icon {
+            display: none;
+        }
+        
+        .send-btn.schedule .send-icon {
+            display: none;
+        }
+        
+        .send-btn.schedule .clock-icon {
+            display: block;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            color: var(--success);
+            font-weight: 500;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(231, 76, 60, 0.1);
+        }
+        
+        .edit-message-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--primary);
+            border-radius: 18px;
+            background: white;
+            font-size: 1rem;
+            resize: none;
+        }
+        
+        .edit-message-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+        
+        .delay-options {
+            position: absolute;
+            bottom: 70px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 10px;
+            display: none;
+            z-index: 100;
+            width: 250px;
+        }
+        
+        .delay-option {
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .delay-option:hover {
+            background: var(--light-gray);
+        }
+        
+        .delay-option i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        .pinned-chats {
+            border-bottom: 1px solid var(--border);
+            padding: 10px 0;
+        }
+        
+        .pinned-chats .folder-title {
+            padding: 0 15px;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-style: italic;
+        }
+        
+        .media-preview {
+            display: flex;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .media-item {
+            width: 100px;
+            height: 100px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .media-item img, .media-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .remove-media {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--danger);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+        
+        .members-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        
+        .members-content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .members-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .members-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .member {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .member:hover {
+            background: var(--light-gray);
+        }
+        
+        .member-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .member-name {
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .profile-container {
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin: 20px;
+            height: calc(100% - 40px);
+            overflow-y: auto;
+        }
+        
+        .profile-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 2rem;
+            margin: 0 auto 15px;
+        }
+        
+        .profile-info {
+            margin-bottom: 20px;
+            background: var(--light-gray);
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .profile-field {
+            margin-bottom: 15px;
+        }
+        
+        .profile-field label {
+            font-weight: 600;
+            color: var(--gray);
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .profile-field span {
+            display: block;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 8px;
+            min-height: 40px;
+        }
+        
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .edit-profile-form {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .form-row {
+            margin-bottom: 15px;
+        }
+        
+        .form-row label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--gray);
+        }
+        
+        .form-row input, .form-row textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .form-row textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .profile-edit-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .profile-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .profile-btn.save {
+            background: var(--success);
+            color: white;
+        }
+        
+        .profile-btn.cancel {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+        
+        .profile-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .days-to-birthday {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .user-features {
+            margin-top: 20px;
+            background: var(--light-gray);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .user-features h3 {
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+        
+        .feature-list {
+            padding-left: 20px;
+        }
+        
+        .feature-list li {
+            margin-bottom: 8px;
+        }
+        
+        .go-to-chat-btn {
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+            margin: 20px auto 0;
+        }
+        
+        .go-to-chat-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .delete-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+        
+        .delete-content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .delete-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .delete-option {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .delete-all {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .delete-self {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .custom-delay-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+        
+        .custom-delay-content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            width: 90%;
+            max-width: 400px;
+        }
+        
+        .custom-delay-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .datetime-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+        
+        .schedule-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                height: 95vh;
+            }
+            
+            .sidebar {
+                width: 80px;
+            }
+            
+            .user-info, .contact-info, .folder-title span {
+                display: none;
+            }
+            
+            .folder-title {
+                justify-content: center;
+            }
+            
+            .contact {
+                justify-content: center;
+            }
+            
+            .contact-avatar {
+                margin-right: 0;
+            }
+            
+            .search-container {
+                display: none;
+            }
+            
+            .profile-container {
+                margin: 10px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Экран входа/регистрации -->
+        <div class="login-screen" id="loginScreen">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h1>Школьный мессенджер</h1>
+            <p>Общайтесь с одноклассниками и учителями 9Б класса</p>
+            
+            <div class="form-group">
+                <input type="text" id="username" placeholder="Имя пользователя" required>
+                <div class="error-message" id="usernameError">Пожалуйста, введите имя пользователя</div>
+            </div>
+            
+            <div class="form-group">
+                <input type="password" id="password" placeholder="Пароль" required>
+                <i class="fas fa-eye password-toggle" id="passwordToggle"></i>
+                <div class="error-message" id="passwordError">Пожалуйста, введите пароль</div>
+            </div>
+            
+            <button class="btn" id="loginBtn">Войти</button>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> Инструкция по регистрации</h3>
+                <ul>
+                    <li>Для получения доступа к мессенджеру обратитесь к классному руководителю или директору школы</li>
+                    <li>Вам будет предоставлен уникальный логин и пароль</li>
+                    <li>Используйте эти данные для входа в систему</li>
+                    <li>При возникновении проблем обратитесь в техническую поддержку школы</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Основной интерфейс мессенджера -->
+        <div class="app" id="app">
+            <!-- Боковая панель -->
+            <div class="sidebar">
+                <div class="user-header">
+                    <div class="user-avatar" id="userAvatar">ИИ</div>
+                    <div class="user-info">
+                        <div class="username" id="sidebarUsername">Иван Иванов</div>
+                        <div class="status">В сети</div>
+                    </div>
+                </div>
+                
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Поиск чатов...">
+                    </div>
+                </div>
+                
+                <div class="pinned-chats">
+                    <div class="folder-title" id="pinnedFolder">
+                        <i class="fas fa-thumbtack"></i>
+                        <span>Закрепленные</span>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="folder-content">
+                        <div class="contact pinned" data-contact="teacher">
+                            <div class="contact-avatar">КР</div>
+                            <div class="contact-info">
+                                <div class="contact-name">Классный руководитель</div>
+                                <div class="contact-status">В сети</div>
+                            </div>
+                            <div class="pin-icon"><i class="fas fa-thumbtack"></i></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="folders">
+                    <!-- Папка "9Б класс" -->
+                    <div class="folder" data-folder="class">
+                        <div class="folder-title" id="classFolder">
+                            <i class="fas fa-users"></i>
+                            <span>9Б класс</span>
+                            <i class="fas fa-chevron-down toggle-icon"></i>
+                        </div>
+                        <div class="folder-content">
+                            <div class="contact" data-contact="class_chat">
+                                <div class="contact-avatar">9Б</div>
+                                <div class="contact-info">
+                                    <div class="contact-name">Общий чат 9Б</div>
+                                    <div class="contact-status">24 участника</div>
+                                </div>
+                            </div>
+                            <div class="contact" data-contact="announcements">
+                                <div class="contact-avatar">ОБ</div>
+                                <div class="contact-info">
+                                    <div class="contact-name">Объявления</div>
+                                    <div class="contact-status">Канал класса</div>
+                                </div>
+                            </div>
+                            <div class="contact" data-contact="teacher">
+                                <div class="contact-avatar">КР</div>
+                                <div class="contact-info">
+                                    <div class="contact-name">Классный руководитель</div>
+                                    <div class="contact-status">В сети</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Папка "Учителя" -->
+                    <div class="folder" data-folder="teachers">
+                        <div class="folder-title" id="teachersFolder">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <span>Учителя</span>
+                            <i class="fas fa-chevron-down toggle-icon"></i>
+                        </div>
+                        <div class="folder-content">
+                            <div class="contact" data-contact="math">
+                                <div class="contact-avatar">ММ</div>
+                                <div class="contact-info">
+                                    <div class="contact-name">Мария Математикова</div>
+                                    <div class="contact-status">Математика</div>
+                                </div>
+                            </div>
+                            <div class="contact" data-contact="russian">
+                                <div class="contact-avatar">РЯ</div>
+                                <div class="contact-info">
+                                    <div class="contact-name">Руслан Языков</div>
+                                    <div class="contact-status">Русский язык</div>
+                                </div>
+                            </div>
+                            <div class="contact" data-contact="physics">
+                                <div class="contact-avatar">ФФ</div>
+                                <div class="contact-info">
+                                    <div class="contact-name">Фёдор Физиков</div>
+                                    <div class="contact-status">Физика</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Папка "Одноклассники" -->
+                    <div class="folder" data-folder="classmates">
+                        <div class="folder-title" id="classmatesFolder">
+                            <i class="fas fa-user-friends"></i>
+                            <span>Одноклассники</span>
+                            <i class="fas fa-chevron-down toggle-icon"></i>
+                        </div>
+                        <div class="folder-content">
+                            <div class="contact" data-contact="anna">
+                                <div class="contact-avatar">АИ</div>
+                                <div class="contact-info">
+                                    <div class="contact-name">Анна Иванова</div>
+                                    <div class="contact-status">В сети</div>
+                                </div>
+                            </div>
+                            <div class="contact" data-contact="petr">
+                                <div class="contact-avatar">ПП</div>
+                                <div class="contact-info">
+                                    <div class="contact-name">Пётр Петров</div>
+                                    <div class="contact-status">Был(а) 5 мин назад</div>
+                                </div>
+                            </div>
+                            <div class="contact" data-contact="sophia">
+                                <div class="contact-avatar">СС</div>
+                                <div class="contact-info">
+                                    <div class="contact-name">София Сидорова</div>
+                                    <div class="contact-status">Был(а) 1 час назад</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Папка "Друзья" -->
+                    <div class="folder" data-folder="friends">
+                        <div class="folder-title" id="friendsFolder">
+                            <i class="fas fa-heart"></i>
+                            <span>Друзья</span>
+                            <i class="fas fa-chevron-down toggle-icon"></i>
+                        </div>
+                        <div class="folder-content">
+                            <div class="contact" data-contact="alex">
+                                <div class="contact-avatar">АП</div>
+                                <div class="contact-info">
+                                    <div class="contact-name">Алексей Попов</div>
+                                    <div class="contact-status">В сети</div>
+                                </div>
+                            </div>
+                            <div class="contact" data-contact="maria">
+                                <div class="contact-avatar">МС</div>
+                                <div class="contact-info">
+                                    <div class="contact-name">Мария Семёнова</div>
+                                    <div class="contact-status">Был(а) 2 часа назад</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Область чата -->
+            <div class="chat-area">
+                <div class="chat-header">
+                    <div class="chat-header-left">
+                        <div class="contact-avatar" id="chatAvatar">9Б</div>
+                        <div class="chat-title">
+                            <div class="contact-name" id="chatName">Общий чат 9Б</div>
+                            <div class="contact-status" id="chatStatus">24 участника</div>
+                        </div>
+                    </div>
+                    <div class="chat-actions">
+                        <div class="chat-action-btn members-btn" title="Участники">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="chat-action-btn clear-history-btn" title="Очистить историю">
+                            <i class="fas fa-trash-alt"></i>
+                        </div>
+                        <div class="chat-action-btn pin-chat-btn" title="Закрепить чат">
+                            <i class="fas fa-thumbtack"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="messages" id="messages">
+                    <div class="empty-history">
+                        <i class="fas fa-comment-slash"></i>
+                        <h3>История чата пуста</h3>
+                        <p>Начните общение, отправив первое сообщение</p>
+                    </div>
+                </div>
+                
+                <div class="message-input-area">
+                    <div class="message-actions-container">
+                        <div class="message-action-btn" id="photoBtn" title="Добавить фото">
+                            <i class="fas fa-camera"></i>
+                            <input type="file" accept="image/*" class="file-input" id="photoInput">
+                        </div>
+                        <div class="message-action-btn" id="videoBtn" title="Добавить видео">
+                            <i class="fas fa-video"></i>
+                            <input type="file" accept="video/*" class="file-input" id="videoInput">
+                        </div>
+                        <div class="message-action-btn" id="audioBtn" title="Добавить голосовое сообщение">
+                            <i class="fas fa-microphone"></i>
+                            <input type="file" accept="audio/*" class="file-input" id="audioInput">
+                        </div>
+                        <div class="message-action-btn" id="fileBtn" title="Добавить файл">
+                            <i class="fas fa-paperclip"></i>
+                            <input type="file" class="file-input" id="fileInput">
+                        </div>
+                    </div>
+                    
+                    <div style="flex-grow: 1;">
+                        <div class="message-input" id="messageInput" contenteditable="true" placeholder="Напишите сообщение..."></div>
+                        <div class="media-preview" id="mediaPreview"></div>
+                    </div>
+                    
+                    <div class="send-actions">
+                        <button class="send-btn" id="sendBtn">
+                            <i class="fas fa-paper-plane send-icon"></i>
+                            <i class="far fa-clock clock-icon"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="delay-options" id="delayOptions">
+                        <div class="delay-option" data-delay="0">
+                            <i class="fas fa-bolt"></i> Отправить сейчас
+                        </div>
+                        <div class="delay-option" data-delay="10">
+                            <i class="far fa-clock"></i> Через 10 секунд
+                        </div>
+                        <div class="delay-option" data-delay="30">
+                            <i class="far fa-clock"></i> Через 30 секунд
+                        </div>
+                        <div class="delay-option" data-delay="60">
+                            <i class="far fa-clock"></i> Через 1 минуту
+                        </div>
+                        <div class="delay-option" data-delay="300">
+                            <i class="far fa-clock"></i> Через 5 минут
+                        </div>
+                        <div class="delay-option" id="customDelayBtn">
+                            <i class="fas fa-calendar-alt"></i> Выбрать дату и время
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Профиль пользователя -->
+                <div class="profile-container" id="profileContainer">
+                    <div class="profile-view" id="profileView">
+                        <div class="profile-header">
+                            <div class="profile-avatar" id="profileAvatar">ИИ</div>
+                            <h2 id="profileName">Иван Иванов</h2>
+                        </div>
+                        
+                        <div class="profile-info">
+                            <div class="profile-field">
+                                <label>Класс</label>
+                                <span id="profileClass">9Б</span>
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label>День рождения</label>
+                                <span id="profileBirthday">15 марта 2008 г. <span class="days-to-birthday" id="daysToBirthday">(через 120 дней)</span></span>
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label>О себе</label>
+                                <span id="profileBio">Увлекаюсь математикой и программированием. Люблю играть в футбол и читать научную фантастику.</span>
+                            </div>
+                        </div>
+                        
+                        <div class="user-features">
+                            <h3>Мои фишки:</h3>
+                            <ul class="feature-list">
+                                <li>Помогаю с домашкой по математике</li>
+                                <li>Знаю все про Python</li>
+                                <li>Собираю кубик Рубика за 30 секунд</li>
+                                <li>Организую школьные турниры по FIFA</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="profile-actions">
+                            <button class="btn" id="editProfileBtn">Редактировать профиль</button>
+                            <button class="go-to-chat-btn" id="goToChatBtn">Перейти в чат</button>
+                        </div>
+                        
+                        <button class="logout-btn" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i> Выйти из аккаунта
+                        </button>
+                    </div>
+                    
+                    <div class="edit-profile-form" id="profileEdit">
+                        <h2>Редактирование профиля</h2>
+                        
+                        <div class="form-row">
+                            <label for="editName">Имя</label>
+                            <input type="text" id="editName" value="Иван Иванов">
+                        </div>
+                        
+                        <div class="form-row">
+                            <label for="editClass">Класс</label>
+                            <input type="text" id="editClass" value="9Б">
+                        </div>
+                        
+                        <div class="form-row">
+                            <label for="editBirthday">День рождения</label>
+                            <input type="date" id="editBirthday" value="2008-03-15">
+                        </div>
+                        
+                        <div class="form-row">
+                            <label for="editBio">О себе</label>
+                            <textarea id="editBio">Увлекаюсь математикой и программированием. Люблю играть в футбол и читать научную фантастику.</textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <label for="editFeatures">Мои фишки (каждая с новой строки)</label>
+                            <textarea id="editFeatures">Помогаю с домашкой по математике
+Знаю все про Python
+Собираю кубик Рубика за 30 секунд
+Организую школьные турниры по FIFA</textarea>
+                        </div>
+                        
+                        <div class="profile-edit-actions">
+                            <button class="profile-btn save" id="saveProfileBtn">Сохранить</button>
+                            <button class="profile-btn cancel" id="cancelEditBtn">Отмена</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Модальное окно участников -->
+        <div class="members-modal" id="membersModal">
+            <div class="members-content">
+                <div class="members-header">
+                    <h3>Участники группы</h3>
+                    <button class="chat-action-btn" id="closeMembers">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="members-list" id="membersList">
+                    <!-- Участники будут добавлены здесь -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Модальное окно удаления сообщения -->
+        <div class="delete-modal" id="deleteModal">
+            <div class="delete-content">
+                <h3>Удалить сообщение?</h3>
+                <p>Выберите как удалить сообщение</p>
+                <div class="delete-options">
+                    <div class="delete-option delete-all" id="deleteAll">У всех</div>
+                    <div class="delete-option delete-self" id="deleteSelf">Только у себя</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Модальное окно кастомной отложенной отправки -->
+        <div class="custom-delay-modal" id="customDelayModal">
+            <div class="custom-delay-content">
+                <div class="custom-delay-header">
+                    <h3>Запланировать отправку</h3>
+                    <button class="chat-action-btn" id="closeCustomDelay">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <input type="datetime-local" id="datetimeInput" class="datetime-input">
+                <button class="schedule-btn" id="scheduleBtn">Запланировать</button>
+            </div>
+        </div>
+        
+        <div class="notification" id="notification">Сообщение отправлено!</div>
+    </div>
+
+    <script>
+        // Данные пользователей
+        const users = [
+            { 
+                username: "Иван Иванов",
+                password: "9бкласс2024", 
+                avatar: "ИИ",
+                role: "Ученик",
+                class: "9Б",
+                birthday: "2008-03-15",
+                bio: "Увлекаюсь математикой и программированием. Люблю играть в футбол и читать научную фантастику.",
+                features: [
+                    "Помогаю с домашкой по математике",
+                    "Знаю все про Python",
+                    "Собираю кубик Рубика за 30 секунд",
+                    "Организую школьные турниры по FIFA"
+                ]
+            },
+            { 
+                username: "Анна Иванова",
+                password: "anna9b", 
+                avatar: "АИ",
+                role: "Ученик",
+                class: "9Б",
+                birthday: "2008-05-20",
+                bio: "Люблю рисовать и играть на гитаре. Отлично разбираюсь в литературе и истории.",
+                features: [
+                    "Умею играть на гитаре",
+                    "Знаю все о русской литературе",
+                    "Рисую портреты одноклассников",
+                    "Организую школьные концерты"
+                ]
+            },
+            { 
+                username: "Классный руководитель",
+                password: "teacher2024", 
+                avatar: "КР",
+                role: "Учитель",
+                class: "9Б",
+                birthday: "1985-11-10",
+                bio: "Ваш классный руководитель. Преподаю русский язык и литературу. Всегда готова помочь!",
+                features: [
+                    "Организую школьные мероприятия",
+                    "Помогаю с поступлением",
+                    "Консультирую по вопросам ЕГЭ",
+                    "Провожу дополнительные занятия"
+                ]
+            }
+        ];
+        
+        // Участники класса 9Б
+        const classMembers = [
+            { name: "Иван Иванов", avatar: "ИИ" },
+            { name: "Анна Иванова", avatar: "АИ" },
+            { name: "Пётр Петров", avatar: "ПП" },
+            { name: "София Сидорова", avatar: "СС" },
+            { name: "Алексей Попов", avatar: "АП" },
+            { name: "Мария Семёнова", avatar: "МС" },
+            { name: "Дмитрий Кузнецов", avatar: "ДК" },
+            { name: "Елена Васнецова", avatar: "ЕВ" },
+            { name: "Никита Соколов", avatar: "НС" },
+            { name: "Ольга Морозова", avatar: "ОМ" },
+            { name: "Классный руководитель", avatar: "КР" }
+        ];
+        
+        // Контакты
+        const contacts = {
+            "teacher": {
+                name: "Классный руководитель",
+                avatar: "КР",
+                status: "В сети",
+                pinned: true,
+                isGroup: false
+            },
+            "announcements": {
+                name: "Объявления",
+                avatar: "ОБ",
+                status: "Канал класса",
+                isGroup: true
+            },
+            "class_chat": {
+                name: "Общий чат 9Б",
+                avatar: "9Б",
+                status: "24 участника",
+                isGroup: true
+            },
+            "math": {
+                name: "Мария Математикова",
+                avatar: "ММ",
+                status: "Математика",
+                isGroup: false
+            },
+            "russian": {
+                name: "Руслан Языков",
+                avatar: "РЯ",
+                status: "Русский язык",
+                isGroup: false
+            },
+            "physics": {
+                name: "Фёдор Физиков",
+                avatar: "ФФ",
+                status: "Физика",
+                isGroup: false
+            },
+            "anna": {
+                name: "Анна Иванова",
+                avatar: "АИ",
+                status: "В сети",
+                isGroup: false
+            },
+            "petr": {
+                name: "Пётр Петров",
+                avatar: "ПП",
+                status: "Был(а) 5 мин назад",
+                isGroup: false
+            },
+            "sophia": {
+                name: "София Сидорова",
+                avatar: "СС",
+                status: "Был(а) 1 час назад",
+                isGroup: false
+            },
+            "alex": {
+                name: "Алексей Попов",
+                avatar: "АП",
+                status: "В сети",
+                isGroup: false
+            },
+            "maria": {
+                name: "Мария Семёнова",
+                avatar: "МС",
+                status: "Был(а) 2 часа назад",
+                isGroup: false
+            }
+        };
+        
+        // Текущий пользователь
+        let currentUser = null;
+        
+        // DOM элементы
+        const loginScreen = document.getElementById('loginScreen');
+        const app = document.getElementById('app');
+        const loginBtn = document.getElementById('loginBtn');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const passwordToggle = document.getElementById('passwordToggle');
+        const usernameError = document.getElementById('usernameError');
+        const passwordError = document.getElementById('passwordError');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const userAvatar = document.getElementById('userAvatar');
+        const sidebarUsername = document.getElementById('sidebarUsername');
+        const chatAvatar = document.getElementById('chatAvatar');
+        const chatName = document.getElementById('chatName');
+        const chatStatus = document.getElementById('chatStatus');
+        const messagesContainer = document.getElementById('messages');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const notification = document.getElementById('notification');
+        const contactElements = document.querySelectorAll('.contact');
+        const membersBtn = document.querySelector('.members-btn');
+        const clearHistoryBtn = document.querySelector('.clear-history-btn');
+        const pinChatBtn = document.querySelector('.pin-chat-btn');
+        const searchInput = document.getElementById('searchInput');
+        const membersModal = document.getElementById('membersModal');
+        const closeMembers = document.getElementById('closeMembers');
+        const membersList = document.getElementById('membersList');
+        const photoInput = document.getElementById('photoInput');
+        const videoInput = document.getElementById('videoInput');
+        const audioInput = document.getElementById('audioInput');
+        const fileInput = document.getElementById('fileInput');
+        const mediaPreview = document.getElementById('mediaPreview');
+        const profileContainer = document.getElementById('profileContainer');
+        const profileView = document.getElementById('profileView');
+        const profileEdit = document.getElementById('profileEdit');
+        const profileAvatar = document.getElementById('profileAvatar');
+        const profileName = document.getElementById('profileName');
+        const profileClass = document.getElementById('profileClass');
+        const profileBirthday = document.getElementById('profileBirthday');
+        const daysToBirthday = document.getElementById('daysToBirthday');
+        const profileBio = document.getElementById('profileBio');
+        const editProfileBtn = document.getElementById('editProfileBtn');
+        const goToChatBtn = document.getElementById('goToChatBtn');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const editName = document.getElementById('editName');
+        const editClass = document.getElementById('editClass');
+        const editBirthday = document.getElementById('editBirthday');
+        const editBio = document.getElementById('editBio');
+        const editFeatures = document.getElementById('editFeatures');
+        const deleteModal = document.getElementById('deleteModal');
+        const deleteAll = document.getElementById('deleteAll');
+        const deleteSelf = document.getElementById('deleteSelf');
+        const customDelayModal = document.getElementById('customDelayModal');
+        const datetimeInput = document.getElementById('datetimeInput');
+        const scheduleBtn = document.getElementById('scheduleBtn');
+        const closeCustomDelay = document.getElementById('closeCustomDelay');
+        const delayOptions = document.getElementById('delayOptions');
+        const customDelayBtn = document.getElementById('customDelayBtn');
+        
+        // Массив для хранения выбранных медиафайлов
+        let mediaFiles = [];
+        
+        // Состояния папок (свернуты/развернуты)
+        let folderStates = {};
+        
+        // Сообщение для удаления
+        let messageToDelete = null;
+        
+        // Показать/скрыть пароль
+        passwordToggle.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            passwordToggle.classList.toggle('fa-eye');
+            passwordToggle.classList.toggle('fa-eye-slash');
+        });
+        
+        // Валидация формы входа
+        function validateForm() {
+            let valid = true;
+            
+            if (!usernameInput.value.trim()) {
+                usernameError.style.display = 'block';
+                valid = false;
+            } else {
+                usernameError.style.display = 'none';
+            }
+            
+            if (!passwordInput.value) {
+                passwordError.style.display = 'block';
+                valid = false;
+            } else {
+                passwordError.style.display = 'none';
+            }
+            
+            return valid;
+        }
+        
+        // Обработчик входа
+        loginBtn.addEventListener('click', () => {
+            if (!validateForm()) return;
+            
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            
+            // Проверка пользователя
+            const user = users.find(u => 
+                u.username.toLowerCase() === username.toLowerCase() && 
+                u.password === password
+            );
+            
+            if (user) {
+                currentUser = {
+                    name: user.username,
+                    avatar: user.avatar,
+                    role: user.role,
+                    profile: {
+                        class: user.class,
+                        birthday: user.birthday,
+                        bio: user.bio,
+                        features: [...user.features]
+                    }
+                };
+                
+                loginSuccess();
+            } else {
+                showNotification('Неверное имя пользователя или пароль', 'danger');
+            }
+        });
+        
+        // Успешный вход
+        function loginSuccess() {
+            loginScreen.style.display = 'none';
+            app.style.display = 'flex';
+            
+            // Обновление информации о пользователе
+            userAvatar.textContent = currentUser.avatar;
+            sidebarUsername.textContent = currentUser.name;
+            
+            // Показ уведомления
+            showNotification(`Добро пожаловать, ${currentUser.name}!`, 'success');
+            
+            // Инициализация чата
+            initChat();
+            
+            // Обновление профиля
+            updateProfileView();
+        }
+        
+        // Выход из системы
+        logoutBtn.addEventListener('click', () => {
+            currentUser = null;
+            app.style.display = 'none';
+            loginScreen.style.display = 'flex';
+            usernameInput.value = '';
+            passwordInput.value = '';
+            passwordInput.type = 'password';
+            passwordToggle.classList.remove('fa-eye-slash');
+            passwordToggle.classList.add('fa-eye');
+        });
+        
+        // Обновление вида профиля
+        function updateProfileView() {
+            if (!currentUser || !currentUser.profile) return;
+            
+            profileAvatar.textContent = currentUser.avatar;
+            profileName.textContent = currentUser.name;
+            profileClass.textContent = currentUser.profile.class || 'Не указан';
+            profileBio.textContent = currentUser.profile.bio || 'Нет описания';
+            
+            // Обновление информации о дне рождения
+            if (currentUser.profile.birthday) {
+                const birthdayDate = new Date(currentUser.profile.birthday);
+                const formattedBirthday = birthdayDate.toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                
+                const daysLeft = calculateDaysToBirthday(birthdayDate);
+                profileBirthday.textContent = `${formattedBirthday}`;
+                daysToBirthday.textContent = `(через ${daysLeft} дней)`;
+            } else {
+                profileBirthday.textContent = 'Не указан';
+                daysToBirthday.textContent = '';
+            }
+            
+            // Обновление списка фишек
+            const featureList = document.querySelector('.feature-list');
+            featureList.innerHTML = '';
+            
+            if (currentUser.profile.features && currentUser.profile.features.length > 0) {
+                currentUser.profile.features.forEach(feature => {
+                    const li = document.createElement('li');
+                    li.textContent = feature;
+                    featureList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.textContent = 'Пока нет фишек';
+                featureList.appendChild(li);
+            }
+        }
+        
+        // Расчет дней до дня рождения
+        function calculateDaysToBirthday(birthday) {
+            const today = new Date();
+            const currentYear = today.getFullYear();
+            
+            // Устанавливаем день рождения в текущем году
+            const nextBirthday = new Date(birthday);
+            nextBirthday.setFullYear(currentYear);
+            
+            // Если день рождения уже прошел в этом году, смотрим на следующий год
+            if (nextBirthday < today) {
+                nextBirthday.setFullYear(currentYear + 1);
+            }
+            
+            // Разница в миллисекундах
+            const diff = nextBirthday - today;
+            // Конвертируем в дни
+            return Math.ceil(diff / (1000 * 60 * 60 * 24));
+        }
+        
+        // Инициализация чата
+        function initChat() {
+            // Выбор контакта
+            contactElements.forEach(contact => {
+                contact.addEventListener('click', () => {
+                    // Удаление активного класса у всех контактов
+                    contactElements.forEach(c => c.classList.remove('active'));
+                    // Добавление активного класса текущему контакту
+                    contact.classList.add('active');
+                    
+                    // Обновление информации в чате
+                    const contactId = contact.getAttribute('data-contact');
+                    const contactData = contacts[contactId];
+                    
+                    chatAvatar.textContent = contactData.avatar;
+                    chatName.textContent = contactData.name;
+                    chatStatus.textContent = contactData.status;
+                    
+                    // Очистка сообщений
+                    messagesContainer.innerHTML = `
+                        <div class="empty-history">
+                            <i class="fas fa-comment-slash"></i>
+                            <h3>История чата пуста</h3>
+                            <p>Начните общение, отправив первое сообщение</p>
+                        </div>
+                    `;
+                    
+                    // Обновление видимости кнопки участников
+                    updateMembersButtonVisibility();
+                    
+                    // Скрываем профиль при переходе в чат
+                    hideProfile();
+                });
+            });
+            
+            // Активируем первый чат
+            document.querySelector('.contact[data-contact="class_chat"]').click();
+            
+            // Переход к редактированию профиля при клике на имя пользователя
+            sidebarUsername.addEventListener('click', () => {
+                showProfile();
+                profileView.style.display = 'block';
+                profileEdit.style.display = 'none';
+            });
+        }
+        
+        // Обновление видимости кнопки участников
+        function updateMembersButtonVisibility() {
+            const currentContact = document.querySelector('.contact.active');
+            if (currentContact) {
+                const contactId = currentContact.getAttribute('data-contact');
+                const isGroupChat = contacts[contactId].isGroup;
+                membersBtn.style.display = isGroupChat ? 'flex' : 'none';
+            }
+        }
+        
+        // Функция для получения текущего времени в формате HH:MM:SS
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+        }
+        
+        // Инициализация загрузки медиафайлов
+        function initMediaUpload() {
+            const inputs = [photoInput, videoInput, audioInput, fileInput];
+            
+            inputs.forEach(input => {
+                input.addEventListener('change', handleMediaUpload);
+            });
+        }
+        
+        // Обработка загрузки медиафайлов
+        function handleMediaUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(event) {
+                const mediaUrl = event.target.result;
+                let mediaType = 'file';
+                
+                if (file.type.startsWith('image')) mediaType = 'image';
+                else if (file.type.startsWith('video')) mediaType = 'video';
+                else if (file.type.startsWith('audio')) mediaType = 'audio';
+                
+                // Добавляем файл в массив
+                mediaFiles.push({
+                    url: mediaUrl,
+                    type: mediaType,
+                    name: file.name
+                });
+                
+                // Обновляем превью
+                updateMediaPreview();
+                
+                // Сбрасываем значение input
+                e.target.value = '';
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        // Обновление превью медиафайлов
+        function updateMediaPreview() {
+            mediaPreview.innerHTML = '';
+            
+            mediaFiles.forEach((file, index) => {
+                const mediaItem = document.createElement('div');
+                mediaItem.className = 'media-item';
+                
+                if (file.type === 'image') {
+                    mediaItem.innerHTML = `
+                        <img src="${file.url}" alt="Превью">
+                        <div class="remove-media" data-index="${index}">×</div>
+                    `;
+                } else if (file.type === 'video') {
+                    mediaItem.innerHTML = `
+                        <video src="${file.url}" controls></video>
+                        <div class="remove-media" data-index="${index}">×</div>
+                    `;
+                } else {
+                    mediaItem.innerHTML = `
+                        <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--light-gray);">
+                            <i class="fas ${file.type === 'audio' ? 'fa-volume-up' : 'fa-file'} fa-2x"></i>
+                            <small style="margin-top:5px;text-align:center;padding:0 5px;overflow:hidden;text-overflow:ellipsis;">${file.name}</small>
+                        </div>
+                        <div class="remove-media" data-index="${index}">×</div>
+                    `;
+                }
+                
+                mediaPreview.appendChild(mediaItem);
+            });
+            
+            // Добавляем обработчики удаления
+            document.querySelectorAll('.remove-media').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.getAttribute('data-index'));
+                    mediaFiles.splice(index, 1);
+                    updateMediaPreview();
+                });
+            });
+        }
+        
+        // Отправка сообщения
+        function sendMessage(delay = 0) {
+            const text = messageInput.textContent.trim();
+            const hasMedia = mediaFiles.length > 0;
+            
+            if (!text && !hasMedia) return;
+            
+            if (delay > 0) {
+                showNotification(`Сообщение будет отправлено через ${delay} сек.`, 'success');
+                setTimeout(() => {
+                    addMessage(currentUser.name, text, 'sent', getCurrentTime());
+                    showNotification('Сообщение отправлено!', 'success');
+                }, delay * 1000);
+            } else {
+                addMessage(currentUser.name, text, 'sent', getCurrentTime());
+                showNotification('Сообщение отправлено!', 'success');
+            }
+            
+            // Очистка поля ввода и медиафайлов
+            messageInput.textContent = '';
+            mediaFiles = [];
+            updateMediaPreview();
+            delayOptions.style.display = 'none';
+            sendBtn.classList.remove('schedule');
+        }
+        
+        // Обработчики отправки сообщения
+        sendBtn.addEventListener('click', () => {
+            if (!sendBtn.classList.contains('schedule')) {
+                sendMessage(0);
+            }
+        });
+        
+        // Долгое нажатие/ПКМ для отложенной отправки
+        let pressTimer;
+        
+        sendBtn.addEventListener('mousedown', (e) => {
+            if (e.button === 2) { // ПКМ
+                e.preventDefault();
+                showDelayOptions();
+                return;
+            }
+            
+            pressTimer = setTimeout(() => {
+                showDelayOptions();
+            }, 500);
+        });
+        
+        sendBtn.addEventListener('mouseup', () => {
+            clearTimeout(pressTimer);
+        });
+        
+        sendBtn.addEventListener('mouseleave', () => {
+            clearTimeout(pressTimer);
+        });
+        
+        sendBtn.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+        
+        function showDelayOptions() {
+            delayOptions.style.display = 'block';
+            sendBtn.classList.add('schedule');
+        }
+        
+        document.querySelectorAll('.delay-option').forEach(option => {
+            option.addEventListener('click', (e) => {
+                if (option.id === 'customDelayBtn') {
+                    delayOptions.style.display = 'none';
+                    customDelayModal.style.display = 'flex';
+                    return;
+                }
+                
+                const delay = parseInt(option.getAttribute('data-delay'));
+                sendMessage(delay);
+            });
+        });
+        
+        // Кастомная отложенная отправка
+        scheduleBtn.addEventListener('click', () => {
+            const selectedDate = new Date(datetimeInput.value);
+            const now = new Date();
+            
+            if (selectedDate <= now) {
+                showNotification('Выберите дату и время в будущем', 'danger');
+                return;
+            }
+            
+            const delay = (selectedDate - now) / 1000; // в секундах
+            customDelayModal.style.display = 'none';
+            sendMessage(delay);
+        });
+        
+        closeCustomDelay.addEventListener('click', () => {
+            customDelayModal.style.display = 'none';
+            delayOptions.style.display = 'block';
+        });
+        
+        // Просмотр участников группы
+        membersBtn.addEventListener('click', () => {
+            membersList.innerHTML = '';
+            
+            classMembers.forEach(member => {
+                const memberElement = document.createElement('div');
+                memberElement.className = 'member';
+                memberElement.innerHTML = `
+                    <div class="member-avatar">${member.avatar}</div>
+                    <div class="member-name">${member.name}</div>
+                `;
+                
+                memberElement.addEventListener('click', () => {
+                    membersModal.style.display = 'none';
+                    showProfileByName(member.name);
+                });
+                
+                membersList.appendChild(memberElement);
+            });
+            
+            membersModal.style.display = 'flex';
+        });
+        
+        closeMembers.addEventListener('click', () => {
+            membersModal.style.display = 'none';
+        });
+        
+        // Очистка истории чата
+        clearHistoryBtn.addEventListener('click', () => {
+            if (confirm('Вы уверены, что хотите очистить историю чата? Это действие нельзя отменить.')) {
+                messagesContainer.innerHTML = `
+                    <div class="empty-history">
+                        <i class="fas fa-comment-slash"></i>
+                        <h3>История чата пуста</h3>
+                        <p>Начните общение, отправив первое сообщение</p>
+                    </div>
+                `;
+                showNotification('История чата очищена', 'success');
+            }
+        });
+        
+        // Добавление сообщения в чат
+        function addMessage(sender, text, type, time) {
+            // Удаляем пустую историю при первом сообщении
+            if (document.querySelector('.empty-history')) {
+                messagesContainer.innerHTML = '';
+            }
+            
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message', type);
+            
+            let actionsHtml = '';
+            if (type === 'sent') {
+                actionsHtml = `
+                    <div class="message-actions">
+                        <div class="message-action edit" title="Редактировать">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <div class="message-action delete" title="Удалить">
+                            <i class="fas fa-trash"></i>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            messageElement.innerHTML = `
+                <div class="message-content">
+                    ${text}
+                    <div class="message-time">
+                        <i class="far fa-clock"></i> ${time}
+                    </div>
+                </div>
+                ${actionsHtml}
+            `;
+            
+            messagesContainer.appendChild(messageElement);
+            
+            // Добавляем медиафайлы к сообщению
+            if (mediaFiles.length > 0) {
+                const mediaContainer = document.createElement('div');
+                mediaContainer.className = 'media-container';
+                mediaContainer.style.marginTop = '10px';
+                
+                mediaFiles.forEach(file => {
+                    if (file.type === 'image') {
+                        mediaContainer.innerHTML += `<img src="${file.url}" style="max-width:200px;border-radius:10px;margin-top:5px;">`;
+                    } else if (file.type === 'video') {
+                        mediaContainer.innerHTML += `<video src="${file.url}" controls style="max-width:200px;border-radius:10px;margin-top:5px;"></video>`;
+                    } else if (file.type === 'audio') {
+                        mediaContainer.innerHTML += `
+                            <div style="margin-top:10px;">
+                                <audio src="${file.url}" controls></audio>
+                                <div>${file.name}</div>
+                            </div>
+                        `;
+                    } else {
+                        mediaContainer.innerHTML += `
+                            <div style="margin-top:10px;display:flex;align-items:center;">
+                                <i class="fas fa-file fa-2x" style="margin-right:10px;"></i>
+                                <div>${file.name}</div>
+                            </div>
+                        `;
+                    }
+                });
+                
+                messageElement.querySelector('.message-content').appendChild(mediaContainer);
+            }
+            
+            // Добавляем обработчики для действий с сообщением
+            if (type === 'sent') {
+                const deleteBtn = messageElement.querySelector('.delete');
+                const editBtn = messageElement.querySelector('.edit');
+                
+                deleteBtn.addEventListener('click', () => {
+                    messageToDelete = messageElement;
+                    deleteModal.style.display = 'flex';
+                });
+            }
+            
+            // Прокрутка вниз
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        // Показ уведомления
+        function showNotification(text, type) {
+            notification.textContent = text;
+            notification.style.display = 'block';
+            
+            // Цвет в зависимости от типа
+            if (type === 'success') {
+                notification.style.color = 'var(--success)';
+            } else if (type === 'danger') {
+                notification.style.color = 'var(--danger)';
+            } else if (type === 'warning') {
+                notification.style.color = 'var(--warning)';
+            }
+            
+            // Автоматическое скрытие
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Показать профиль
+        function showProfile() {
+            document.querySelector('.messages').style.display = 'none';
+            document.querySelector('.message-input-area').style.display = 'none';
+            profileContainer.style.display = 'flex';
+            profileView.style.display = 'block';
+            profileEdit.style.display = 'none';
+            
+            // Обновляем данные профиля
+            updateProfileView();
+        }
+        
+        // Показать профиль по имени
+        function showProfileByName(name) {
+            // Находим пользователя
+            const user = users.find(u => u.username === name);
+            if (!user) return;
+            
+            // Обновляем данные профиля
+            profileAvatar.textContent = user.avatar;
+            profileName.textContent = user.username;
+            profileClass.textContent = user.class || 'Не указан';
+            profileBio.textContent = user.bio || 'Нет описания';
+            
+            // Обновление информации о дне рождения
+            if (user.birthday) {
+                const birthdayDate = new Date(user.birthday);
+                const formattedBirthday = birthdayDate.toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                
+                const daysLeft = calculateDaysToBirthday(birthdayDate);
+                profileBirthday.textContent = `${formattedBirthday}`;
+                daysToBirthday.textContent = `(через ${daysLeft} дней)`;
+            } else {
+                profileBirthday.textContent = 'Не указан';
+                daysToBirthday.textContent = '';
+            }
+            
+            // Обновление списка фишек
+            const featureList = document.querySelector('.feature-list');
+            featureList.innerHTML = '';
+            
+            if (user.features && user.features.length > 0) {
+                user.features.forEach(feature => {
+                    const li = document.createElement('li');
+                    li.textContent = feature;
+                    featureList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.textContent = 'Пока нет фишек';
+                featureList.appendChild(li);
+            }
+            
+            // Показываем профиль
+            showProfile();
+        }
+        
+        // Скрыть профиль
+        function hideProfile() {
+            profileContainer.style.display = 'none';
+            document.querySelector('.messages').style.display = 'flex';
+            document.querySelector('.message-input-area').style.display = 'flex';
+        }
+        
+        // Переход к редактированию профиля
+        editProfileBtn.addEventListener('click', () => {
+            profileView.style.display = 'none';
+            profileEdit.style.display = 'block';
+            
+            // Заполняем поля редактирования
+            editName.value = currentUser.name;
+            editClass.value = currentUser.profile.class || '';
+            editBirthday.value = currentUser.profile.birthday || '';
+            editBio.value = currentUser.profile.bio || '';
+            
+            if (currentUser.profile.features) {
+                editFeatures.value = currentUser.profile.features.join('\n');
+            }
+        });
+        
+        // Отмена редактирования профиля
+        cancelEditBtn.addEventListener('click', () => {
+            profileEdit.style.display = 'none';
+            profileView.style.display = 'block';
+        });
+        
+        // Сохранение профиля
+        saveProfileBtn.addEventListener('click', () => {
+            // Обновляем данные пользователя
+            currentUser.name = editName.value;
+            currentUser.profile.class = editClass.value;
+            currentUser.profile.birthday = editBirthday.value;
+            currentUser.profile.bio = editBio.value;
+            
+            // Обновляем фишки
+            if (editFeatures.value) {
+                currentUser.profile.features = editFeatures.value.split('\n').filter(line => line.trim() !== '');
+            }
+            
+            // Обновляем отображение в боковой панели
+            sidebarUsername.textContent = currentUser.name;
+            userAvatar.textContent = currentUser.avatar;
+            
+            // Переходим обратно к просмотру профиля
+            profileEdit.style.display = 'none';
+            profileView.style.display = 'block';
+            
+            // Обновляем вид профиля
+            updateProfileView();
+            
+            // Показываем уведомление
+            showNotification('Профиль успешно обновлен', 'success');
+        });
+        
+        // Переход в чат из профиля
+        goToChatBtn.addEventListener('click', hideProfile);
+        
+        // Обработчики удаления сообщения
+        deleteAll.addEventListener('click', () => {
+            if (messageToDelete) {
+                messageToDelete.remove();
+                showNotification('Сообщение удалено у всех участников', 'success');
+            }
+            deleteModal.style.display = 'none';
+        });
+        
+        deleteSelf.addEventListener('click', () => {
+            if (messageToDelete) {
+                messageToDelete.remove();
+                showNotification('Сообщение удалено только у вас', 'success');
+            }
+            deleteModal.style.display = 'none';
+        });
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            // Фокус на поле ввода имени пользователя
+            usernameInput.focus();
+            
+            // Валидация при вводе
+            usernameInput.addEventListener('input', () => {
+                if (usernameInput.value.trim()) {
+                    usernameError.style.display = 'none';
+                }
+            });
+            
+            passwordInput.addEventListener('input', () => {
+                if (passwordInput.value) {
+                    passwordError.style.display = 'none';
+                }
+            });
+            
+            // Установка минимальной даты для отложенной отправки
+            const now = new Date();
+            const minDate = new Date(now.getTime() + 5 * 60000); // +5 минут
+            datetimeInput.min = minDate.toISOString().slice(0, 16);
+        });
+    </script>
+</body>
+</html>
